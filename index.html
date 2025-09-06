@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | AgriAI</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <style>
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        .sidebar.collapsed {
+            width: 5rem;
+        }
+        .sidebar.collapsed .sidebar-text {
+            display: none;
+        }
+        .sidebar.collapsed .logo-text {
+            display: none;
+        }
+        .main-content {
+            transition: margin-left 0.3s ease;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                z-index: 1000;
+                left: -100%;
+            }
+            .sidebar.active {
+                left: 0;
+            }
+            .main-content {
+                margin-left: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="dark:bg-gray-900 dark:text-gray-100">
+    <!-- Sidebar -->
+    <div class="sidebar fixed h-full bg-white dark:bg-gray-800 shadow-lg w-64 overflow-y-auto z-50">
+        <div class="p-4 flex items-center space-x-2 border-b border-gray-200 dark:border-gray-700">
+            <i data-feather="sun" class="text-primary-600 dark:text-primary-400"></i>
+            <span class="text-xl font-bold logo-text">AgriAI</span>
+        </div>
+        
+        <div class="p-4">
+            <div class="flex items-center space-x-3 mb-6">
+                <img src="http://static.photos/people/200x200/104" alt="User" class="w-10 h-10 rounded-full">
+                <div class="sidebar-text">
+                    <p class="font-medium">Vishal Singh</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Premium User</p>
+                </div>
+            </div>
+            
+            <nav class="space-y-1">
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-400">
+                    <i data-feather="home" class="w-5 h-5"></i>
+                    <span class="sidebar-text">Dashboard</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">
+                    <i data-feather="bar-chart-2" class="w-5 h-5"></i>
+                    <span class="sidebar-text">Farm Analytics</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">
+                    <i data-feather="cpu" class="w-5 h-5"></i>
+                    <span class="sidebar-text">Crop Recommendations</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">
+                    <i data-feather="cloud" class="w-5 h-5"></i>
+                    <span class="sidebar-text">Weather Forecast</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">
+                    <i data-feather="dollar-sign" class="w-5 h-5"></i>
+                    <span class="sidebar-text">Market Insights</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">
+                    <i data-feather="camera" class="w-5 h-5"></i>
+                    <span class="sidebar-text">Disease Detection</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">
+                    <i data-feather="book" class="w-5 h-5"></i>
+                    <span class="sidebar-text">Farming Resources</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">
+                    <i data-feather="settings" class="w-5 h-5"></i>
+                    <span class="sidebar-text">Settings</span>
+                </a>
+            </nav>
+        </div>
+        
+        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 dark:border-gray-700">
+            <button id="sidebar-toggle" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 w-full">
+                <i data-feather="chevron-left" class="w-5 h-5"></i>
+                <span class="sidebar-text">Collapse</span>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content ml-64 min-h-screen">
+        <!-- Top Navigation -->
+        <header class="bg-white dark:bg-gray-800 shadow-sm">
+            <div class="flex justify-between items-center p-4">
+                <div class="flex items-center space-x-4">
+                    <button id="mobile-menu-button" class="md:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i data-feather="menu" class="w-5 h-5"></i>
+                    </button>
+                    <h1 class="text-xl font-bold">Dashboard</h1>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <i data-feather="bell" class="w-5 h-5"></i>
+                            <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                        </button>
+                    </div>
+                    
+                    <div class="relative">
+                        <button id="language-toggle" class="flex items-center text-sm text-gray-700 dark:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <span class="mr-1">EN</span>
+                            <i data-feather="globe" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    
+                    <button id="theme-toggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i data-feather="moon" class="w-5 h-5 text-gray-700 dark:text-gray-300"></i>
+                    </button>
+                    
+                    <div class="flex items-center space-x-2">
+                        <img src="http://static.photos/people/200x200/104" alt="User" class="w-8 h-8 rounded-full">
+                        <span class="hidden md:inline">Vishal Singh</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Dashboard Content -->
+        <main class="p-4">
+            <!-- Welcome Banner -->
+            <div class="bg-gradient-to-r from-primary-500 to-primary-700 rounded-xl p-6 text-white mb-6 shadow-md">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold mb-2">Welcome back, Vishal!</h2>
+                        <p class="mb-4">Here's what's happening with your farm today.</p>
+                        <button class="bg-white text-primary-700 hover:bg-gray-100 px-4 py-2 rounded-lg font-medium transition shadow-md">
+                            View Farm Status
+                        </button>
+                    </div>
+                    <img src="http://static.photos/agriculture/320x240/44" alt="Farm" class="mt-4 md:mt-0 w-32 h-32 rounded-lg object-cover shadow-lg">
+                </div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <div class="bg-white dark:bg-gray-700 rounded-xl p-6 shadow-md">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Current Season</p>
+                            <h3 class="text-2xl font-bold mt-1">Rabi</h3>
+                        </div>
+                        <div class="bg-primary-100 dark:bg-primary-900 p-3 rounded-lg">
+                            <i data-feather="calendar" class="text-primary-600 dark:text-primary-400 w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-4">Wheat, Mustard, Chickpea</p>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-700 rounded-xl p-6 shadow-md">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Soil Health</p>
+                            <h3 class="text-2xl font-bold mt-1">Good</h3>
+                        </div>
+                        <div class="bg-green-100 dark:bg-green-900 p-3 rounded-lg">
+                            <i data-feather="droplet" class="text-green-600 dark:text-green-400 w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-4">pH: 6.8 | N: 45% | P: 32% | K: 56%</p>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-700 rounded-xl p-6 shadow-md">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Weather</p>
+                            <h3 class="text-2xl font-bold mt-1">24°C</h3>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg">
+                            <i data-feather="cloud" class="text-blue-600 dark:text-blue-400 w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-4">Partly Cloudy | Humidity: 65%</p>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-700 rounded-xl p-6 shadow-md">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Market Price</p>
+                            <h3 class="text-2xl font-bold mt-1">₹2,150/q</h3>
+                        </div>
+                        <div class="bg-yellow-100 dark:bg-yellow-900 p-3 rounded-lg">
+                            <i data-feather="dollar-sign" class="text-yellow-600 dark:text-yellow-400 w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-4">Wheat (UP Mandi)</p>
+                </div>
+            </div>
+            
+            <!-- Main Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- Crop Recommendation -->
+                <div class="lg:col-span-2 bg-white dark:bg-gray-700 rounded-xl p-6 shadow-md">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">AI Crop Recommendations</h3>
+                        <button class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-500 flex items-center">
+                            <span class="mr-1">View All</span>
+                            <i data-feather="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 hover:shadow-md transition">
+                            <div class="flex items-start mb-3">
+                                <img src="http://static.photos/agriculture/200x200/45" alt="Wheat" class="w-16 h-16 rounded-lg object-cover mr-4">
+                                <div>
+                                    <h4 class="font-bold">Wheat (HD-2967)</h4>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Best for your soil</p>
+                                </div>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <div>
+                                    <p class="text-gray-500 dark:text-gray-400">Yield Potential</p>
+                                    <p class="font-medium">5.2 t/ha</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 dark:text-gray-400">Profit Estimate</p>
+                                    <p class="font-medium">₹68,400</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 hover:shadow-md transition">
+                            <div class="flex items-start mb-3">
+                                <img src="http://static.photos/agriculture/200x200/46" alt="Mustard" class="w-16 h-16 rounded-lg object-cover mr-4">
+                                <div>
+                                    <h4 class="font-bold">Mustard (RH-749)</h4>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">High market demand</p>
+                                </div>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <div>
+                                    <p class="text-gray-500 dark:text-gray-400">Yield Potential</p>
+                                    <p class="font-medium">2.1 t/ha</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 dark:text-gray-400">Profit Estimate</p>
+                                    <p class="font-medium">₹52,800</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <button class="w-full bg-primary-600 hover:bg-primary-700 text-white px-4 py-3 rounded-lg font-medium transition shadow-md flex items-center justify-center">
+                            <i data-feather="cpu" class="w-5 h-5 mr-2"></i>
+                            Get New Recommendations
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Weather Forecast -->
+                <div class="bg-white dark:bg-gray-700 rounded-xl p-6 shadow-md">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">Weather Forecast</h3>
+                        <button class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-500 flex items-center">
+                            <span class="mr-1">7 Days</span>
+                            <i data-feather="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="flex items-center mb-4">
+                        <i data-feather="map-pin" class="w-4 h-4 text-gray-500 dark:text-gray-400 mr-2"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Your Farm, Punjab</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h4 class="text-3xl font-bold">24°C</h4>
+                            <p class="text-gray-500 dark:text-gray-400">Partly Cloudy</p>
+                        </div>
+                        <i data-feather="cloud" class="w-12 h-12 text-blue-400"></i>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-500 dark:text-gray-400">Humidity</span>
+                            <span class="font-medium">65%</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-500 dark:text-gray-400">Wind</span>
+                            <span class="font-medium">12 km/h NW</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-500 dark:text-gray-400">Rain Chance</span>
+                            <span class="font-medium">10%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-600">
+                        <h4 class="font-bold mb-3">Alerts</h4>
+                        <div class="flex items-start bg-yellow-50 dark:bg-yellow-900/30 rounded-lg p-3">
+                            <i data-feather="alert-triangle" class="w-5 h-5 text-yellow-500 dark:text-yellow-400 mr-3 flex-shrink-0"></i>
+                            <p class="text-sm text-yellow-700 dark:text-yellow-300">Possible frost warning in 3 days. Consider protective measures for sensitive crops.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Soil Health Chart -->
+                <div class="bg-white dark:bg-gray-700 rounded-xl p-6 shadow-md">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">Soil Health</h3>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 text-sm rounded-lg bg-gray-100 dark:bg-gray-600">Month</button>
+                            <button class="px-3 py-1 text-sm rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600">Year</button>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="soilChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Market Prices Chart -->
+                <div class="bg-white dark:bg-gray-700 rounded-xl p-6 shadow-md">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">Market Prices</h3>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 text-sm rounded-lg bg-gray-100 dark:bg-gray-600">Wheat</button>
+                            <button class="px-3 py-1 text-sm rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600">Mustard</button>
+                            <button class="px-3 py-1 text-sm rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600">Chickpea</button>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Activities -->
+            <div class="bg-white dark:bg-gray-700 rounded-xl p-6 shadow-md mb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold">Recent Activities</h3>
+                    <button class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-500 flex items-center">
+                        <span class="mr-1">View All</span>
+                        <i data-feather="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="flex items-start">
+                        <div class="bg-primary-100 dark:bg-primary-900 p-2 rounded-full mr-4">
+                            <i data-feather="check-circle" class="w-5 h-5 text-primary-600 dark:text-primary-400"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium">New crop recommendation generated</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">2 hours ago</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start">
+                        <div class="bg-blue-100 dark:bg-blue-900 p-2 rounded-full mr-4">
+                            <i data-feather="cloud-rain" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium">Weather alert: Rain expected tomorrow</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">5 hours ago</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start">
+                        <div class="bg-green-100 dark:bg-green-900 p-2 rounded-full mr-4">
+                            <i data-feather="dollar-sign" class="w-5 h-5 text-green-600 dark:text-green-400"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium">Wheat prices increased by 8% in local market</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">1 day ago</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start">
+                        <div class="bg-purple-100 dark:bg-purple-900 p-2 rounded-full mr-4">
+                            <i data-feather="calendar" class="w-5 h-5 text-purple-600 dark:text-purple-400"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium">Reminder: Fertilizer application due in 3 days</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">2 days ago</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Scripts -->
+    <script>
+        // Sidebar toggle
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        const mainContent = document.querySelector('.main-content');
+        
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            if (sidebar.classList.contains('collapsed')) {
+                mainContent.style.marginLeft = '5rem';
+                sidebarToggle.querySelector('i').setAttribute('data-feather', 'chevron-right');
+                sidebarToggle.querySelector('.sidebar-text').textContent = 'Expand';
+            } else {
+                mainContent.style.marginLeft = '16rem';
+                sidebarToggle.querySelector('i').setAttribute('data-feather', 'chevron-left');
+                sidebarToggle.querySelector('.sidebar-text').textContent = 'Collapse';
+            }
+            feather.replace();
+        });
+        
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        
+        mobileMenuButton.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+            const icon = mobileMenuButton.querySelector('i');
+            if (sidebar.classList.contains('active')) {
+                icon.setAttribute('data-feather', 'x');
+            } else {
+                icon.setAttribute('data-feather', 'menu');
+            }
+            feather.replace();
+        });
+        
+        // Theme toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+        
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            const icon = themeToggle.querySelector('i');
+            if (html.classList.contains('dark')) {
+                icon.setAttribute('data-feather', 'sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                icon.setAttribute('data-feather', 'moon');
+                localStorage.setItem('theme', 'light');
+            }
+            feather.replace();
+        });
+        
+        // Check for saved theme preference
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            html.classList.add('dark');
+            document.querySelector('#theme-toggle i').setAttribute('data-feather', 'sun');
+        } else {
+            html.classList.remove('dark');
+            document.querySelector('#theme-toggle i').setAttribute('data-feather', 'moon');
+        }
+        
+        // Language toggle
+        const languageToggle = document.getElementById('language-toggle');
+        let currentLanguage = 'en';
+        
+        languageToggle.addEventListener('click', () => {
+            currentLanguage = currentLanguage === 'en' ? 'hi' : 'en';
+            const langText = languageToggle.querySelector('span');
+            langText.textContent = currentLanguage.toUpperCase();
+            // In a real app, you would implement language switching logic here
+        });
+        
+        // Charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Soil Health Chart
+            const soilCtx = document.getElementById('soilChart').getContext('2d');
+            const soilChart = new Chart(soilCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Nitrogen', 'Phosphorus', 'Potassium', 'pH Level', 'Organic Matter', 'Moisture'],
+                    datasets: [{
+                        label: 'Current Levels',
+                        data: [45, 32, 56, 6.8, 3.2, 65],
+                        backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                        borderColor: 'rgba(34, 197, 94, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(34, 197, 94, 1)',
+                        pointRadius: 4
+                    }, {
+                        label: 'Ideal Levels',
+                        data: [50, 40, 50, 6.5, 3.5, 60],
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        borderColor: 'rgba(99, 102, 241, 1)',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+            
+            // Market Prices Chart
+            const marketCtx = document.getElementById('marketChart').getContext('2d');
+            const marketChart = new Chart(marketCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Wheat (₹/quintal)',
+                        data: [1850, 1920, 2010, 1950, 2100, 2150, 2200],
+                        backgroundColor: 'rgba(234, 179, 8, 0.2)',
+                        borderColor: 'rgba(234, 179, 8, 1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+    <script>feather.replace();</script>
+</body>
+</html>
